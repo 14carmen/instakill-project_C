@@ -1,15 +1,18 @@
-# API Contract: Semantic Search
+# API Contract
 
-This contract describes the endpoint that will be implemented for searching posts.
+The endpoints of InstaKill: request, successful response and error cases.
 
-## Request
+## GET /search
+
+Semantic search: posts ordered by how close their meaning is to the query.
+
 `GET /search`
 
 **Query Parameters:**
 - `q` (string, required): The search query text. Cannot be empty or whitespace only.
-- `limit` (integer, required): The maximum number of results to return. Must be between 1 and 20.
+- `limit` (integer, optional, default `10`): The maximum number of results to return. Must be between 1 and 20.
 
-## Successful Response (200 OK)
+### Successful Response (200 OK)
 The response returns the original query and a list of results ordered by descending similarity score.
 
 ```json
@@ -31,6 +34,14 @@ The response returns the original query and a list of results ordered by descend
   ]
 }
 ```
+
+### Errors and edge cases
+- **422 Unprocessable Entity**: `q` is missing or empty (`?q=`), or `limit` is not an integer or is outside `1..20`. FastAPI returns the validation details in `detail`.
+- **400 Bad Request**: `q` contains only spaces (`?q=%20%20`):
+  ```json
+  { "detail": "Query cannot be empty." }
+  ```
+- **200 OK with `"results": []`**: there are no posts yet, or the search index has not been built. This is not an error.
 
 ## GET /feed
 
